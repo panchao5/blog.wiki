@@ -96,15 +96,18 @@ const App = () => (
 React Hooks 可能是最近关于 React 的最热门的话题了。 React Hooks 是 React 在 v16.8 引入的新 API。以前的函数组件由于没有 state 和生命周期的支持，被称为 SFC （Stateless Functional Component），常用于实现 Presentat Component。 但是通过使用 React Hooks，函数组件中也可以使用 state 和生命周期。甚至，用户可以自定义 React Hooks，用于封装一些可以复用的代码。
 
 ```javascript
-
 const useWindowSize = () => {
-  const [width, setWidth] = React.useState(window.innerWidth);
-  const [height, setHeight] = React.useState(window.innerHeight);
+  const [size, setSize] = React.useState({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  })
 
   React.useEffect(() => {
     const updateSize = () => {
-      setWidth(window.innerWidth);
-      setHeight(window.innerHeight);
+      setSize({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      })
     };
     window.addEventListener("resize", updateSize);
 
@@ -113,10 +116,7 @@ const useWindowSize = () => {
     };
   }, []);
 
-  return {
-    width,
-    height
-  };
+  return size;
 };
 
 function App() {
