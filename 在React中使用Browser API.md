@@ -1,5 +1,3 @@
-# 在 React 中使用 Browser API
-
 在使用 React 时可能经常会遇到要使用Browser API。下面以使用窗口大小为例，总结几种可能会用到的 Pattern。 
 
 ## 高阶组件 Higher-order component
