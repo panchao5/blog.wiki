@@ -83,10 +83,32 @@ const createStore = <S, A extends Action>(
 
 另外，在`next`函数中如果调用了`subscribe`或者`unsubscribe`，哪些subscribed `next`函数会被调用也是一个需要关注的地方。redux规定只有`dispatch`调用之前，已经subscribed的`next`函数会被调用，也就是说`next`函数中的`subscribe`/`unsubscribe`调用不会影响当前正在处理的action。不过幸好，RxJS的Subject也做了同样的处理，因此关于这个我们不需要做任何处理。
 
-可以发现，这里没有实现`getState`方法。因为我们修改了`subscribe`，它接收的参数不再是一个listener，而是observer —— 相比listener，observer多接收了一个state。当然我们可以选择提供和redux提供完全一致的API，这样做还有一个好处 —— 可以兼容redux的所有middlewares和store enhancers。在这里，就不多做展示了。
+可以发现，这里没有实现`getState`方法。因为我们修改了`subscribe`，它接收的参数不再是一个listener，而是observer —— 相比listener，observer多接收了一个state。当然我们可以选择提供和redux提供完全一致的API，这样做还有一个好处 —— 可以兼容redux的所有middlewares和store enhancers。
 
-到这里，redux最主要的功能其实已经实现了，接下来是增加扩展性。redux提供两种扩展能力——Store Enhancers和middlewares。Store Enhancers可以增强createStore，让创建出来的store拥有更加强大的能力。而`applyMiddlewares`其实就是创建了一个将传入的middlewares应用到dispatch方法的store enhancer，也就是说middleware是用来增强dispatch的。比如redux-thunk就是一个给dispatch赋予接收函数作为参数的能力的middleware。
+> redux提供两种扩展能力——Store Enhancers和middlewares。Store Enhancers可以增强createStore，让创建出来的store拥有更加强大的能力。
+> 而`applyMiddlewares`其实就是创建了一个将传入的middlewares应用到dispatch方法的store enhancer，也就是说middleware是用来增强dispatch的。
+> 比如redux-thunk就是一个给dispatch赋予接收函数作为参数的能力的middleware。
 
-如果我们也只是实现store enhancer，那只能算是对redux的拙劣模仿。能否利用我们是通过Subject实现PubSub这个点来做一些不一样的呢？
+相关代码如下：
 
-<!-- TODO: 如何利用rxjs提供的operators -->
+```ts
+let currentState: S;
+
+state$.subscribe(state => {
+  currentState = state;
+})
+
+function getState(): S {
+  if (isDispatching) {
+    throw new Error(
+      'You may not call store.getState() while the reducer is executing. ' +
+      'The reducer has already received the state as an argument. ' +
+      'Pass it down from the top reducer instead of reading it from the store.'
+    )
+  }
+
+  return currentState as S;
+};
+```
+
+到这里，redux最主要的功能其实已经实现了。
